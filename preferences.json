@@ -179,16 +179,6 @@
   },
   {
     "type": "separator",
-    "label": "Клавиатура"
-  },
-  {
-    "property": "mod.zbm.keys.undo-close-tab",
-    "label": "Cmd+Z возвращает закрытую вкладку, когда в тексте отменять нечего",
-    "type": "checkbox",
-    "defaultValue": true
-  },
-  {
-    "type": "separator",
     "label": "Жест перелистывания пространств"
   },
   {

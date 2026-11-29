@@ -24,7 +24,6 @@
   const PREF_SPACE_ICONS = "mod.zbm.spaces.keep-icons";
   const PREF_RENAME_CLICK = "mod.zbm.folders.rename-click";
   const PREF_SPLIT_SELECT = "mod.zbm.tabs.split-multiselect";
-  const PREF_UNDO_CLOSE = "mod.zbm.keys.undo-close-tab";
   const PREF_UNLOAD_HIDE = "mod.zbm.unload.hide";
   const PREF_ZEN_CLOSE_BEHAVIOR = "zen.pinned-tab-manager.close-shortcut-behavior";
 
@@ -699,47 +698,6 @@
   }
 
   /*
-   * Cmd+Z возвращает закрытую вкладку.
-   *
-   * Сочетание занято отменой ввода, и она остаётся главной: пока браузер
-   * считает, что в поле под курсором есть что отменять, клавиша работает как
-   * обычно. Если отменять нечего, срабатывает та же команда, что по
-   * Cmd+Shift+T. Клавиша определяется по месту на клавиатуре, поэтому
-   * раскладка не важна.
-   */
-  function onUndoKey(event) {
-    if (
-      event.code !== "KeyZ" ||
-      !event.getModifierState("Accel") ||
-      event.shiftKey ||
-      event.altKey ||
-      event.repeat ||
-      event.defaultPrevented ||
-      !getPref(PREF_UNDO_CLOSE)
-    ) {
-      return;
-    }
-    let canUndoText = true;
-    try {
-      // Так же доступность отмены проверяет сам браузер для меню «Правка».
-      const controller = document.commandDispatcher.getControllerForCommand("cmd_undo");
-      canUndoText = !!controller?.isCommandEnabled("cmd_undo");
-    } catch (error) {
-      console.error("[zen-browser-mod] undo availability check failed:", error);
-    }
-    if (canUndoText) {
-      return;
-    }
-    const command = document.getElementById("History:RestoreLastClosedTabOrWindowOrSession");
-    if (!command) {
-      return;
-    }
-    event.preventDefault();
-    event.stopPropagation();
-    command.doCommand();
-  }
-
-  /*
    * Жест перелистывания пространств.
    *
    * Удался ли свайп, решает система по двум числам, которые Zen кладёт в
@@ -773,7 +731,6 @@
     installScrollboxStyles();
     installSpaceIconsCheck();
     listen(window, "TabMultiSelect", onMultiSelect);
-    listen(window, "keydown", onUndoKey, true);
     for (const type of ["MozSwipeGestureStart", "MozSwipeGestureUpdate"]) {
       listen(gNavToolbox, type, onSwipe, true);
     }
