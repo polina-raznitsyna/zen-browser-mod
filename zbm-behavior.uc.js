@@ -3,10 +3,10 @@
  * свёрнутые папки и закреплённые, переименование папки, число колонок в сетке закреплённых,
  * подсказка у крестика, автопрокрутка списка, стили его прокручиваемой
  * части, значки пространств, жест перелистывания пространств, выделение
- * разделённых вкладок и возврат закрытой вкладки по Cmd+Z. Каждая включается своей настройкой и проверяет её в момент
+ * разделённых вкладок и счётчик непрочитанного на плитках. Каждая включается своей настройкой и проверяет её в момент
  * срабатывания.
  *
- * Сверено с исходниками Zen 1.24.3b: ZenFolders.mjs, ZenFolder.mjs,
+ * Сверено с исходниками Zen 1.25b: ZenFolders.mjs, ZenFolder.mjs,
  * ZenSpace.mjs, ZenSpacesSwipe.mjs, ZenSpaceManager.mjs, ZenSpaceIcons.mjs.
  */
 (() => {
@@ -24,6 +24,7 @@
   const PREF_SPACE_ICONS = "mod.zbm.spaces.keep-icons";
   const PREF_RENAME_CLICK = "mod.zbm.folders.rename-click";
   const PREF_SPLIT_SELECT = "mod.zbm.tabs.split-multiselect";
+  const PREF_UNREAD = "mod.zbm.tiles.unread-badge";
   const PREF_UNLOAD_HIDE = "mod.zbm.unload.hide";
   const PREF_ZEN_CLOSE_BEHAVIOR = "zen.pinned-tab-manager.close-shortcut-behavior";
 
@@ -698,6 +699,78 @@
   }
 
   /*
+   * Счётчик непрочитанного на плитках.
+   *
+   * Мессенджеры и почта пишут число непрочитанного в начало заголовка
+   * страницы: «(3) Входящие». Число кладётся в атрибут на содержимом вкладки,
+   * бейдж из него рисует chrome.css: какие вкладки его показывают и где он
+   * стоит, решают стили. Заголовок берётся у страницы, а не у вкладки: у
+   * переименованной закреплённой вкладки подпись своя и числа в ней нет.
+   * У выгруженной вкладки бейджа нет: её число устарело.
+   */
+  const UNREAD_ATTR = "zbm-unread";
+  // Тот же формат, по которому Zen ставит свою точку: «(3) », «(1,204) », «(99+) ».
+  const UNREAD_TITLE = /^\((\d+|\d{1,3}(?:[.,]\d{3})+)(\+?)\)\s/;
+
+  function unreadText(tab) {
+    if (tab.hasAttribute("pending") || tab.hasAttribute("zen-glance-tab")) {
+      return "";
+    }
+    const match = UNREAD_TITLE.exec(tab.linkedBrowser?.contentTitle || tab.label || "");
+    const count = match ? Number(match[1].replace(/[.,]/g, "")) : 0;
+    if (!count) {
+      return "";
+    }
+    return count > 99 ? "99+" : `${count}${match[2]}`;
+  }
+
+  function syncUnread(tab) {
+    const content = tab?.querySelector?.(":scope > .tab-stack > .tab-content");
+    if (!content) {
+      return;
+    }
+    const text = getPref(PREF_UNREAD) ? unreadText(tab) : "";
+    if (!text) {
+      content.removeAttribute(UNREAD_ATTR);
+    } else if (content.getAttribute(UNREAD_ATTR) !== text) {
+      content.setAttribute(UNREAD_ATTR, text);
+    }
+  }
+
+  function installUnreadBadges() {
+    const syncAll = () => {
+      for (const tab of document.querySelectorAll(".tabbrowser-tab")) {
+        syncUnread(tab);
+      }
+    };
+    // Заголовок страницы меняется и тогда, когда подпись вкладки остаётся прежней.
+    listen(
+      window,
+      "pagetitlechanged",
+      event => syncUnread(gBrowser.getTabForBrowser(event.target)),
+      true
+    );
+    listen(window, "TabAttrModified", event => {
+      const changed = event.detail?.changed;
+      if (!changed || changed.includes("label") || changed.includes("pending")) {
+        syncUnread(event.target);
+      }
+    });
+    for (const type of ["TabBrowserDiscarded", "SSTabRestored"]) {
+      listen(window, type, event => syncUnread(event.target));
+    }
+    const observer = { observe: syncAll };
+    Services.prefs.addObserver(PREF_UNREAD, observer);
+    cleanups.push(() => {
+      Services.prefs.removeObserver(PREF_UNREAD, observer);
+      for (const content of document.querySelectorAll(`.tab-content[${UNREAD_ATTR}]`)) {
+        content.removeAttribute(UNREAD_ATTR);
+      }
+    });
+    syncAll();
+  }
+
+  /*
    * Жест перелистывания пространств.
    *
    * Удался ли свайп, решает система по двум числам, которые Zen кладёт в
@@ -731,6 +804,7 @@
     installScrollboxStyles();
     installSpaceIconsCheck();
     listen(window, "TabMultiSelect", onMultiSelect);
+    installUnreadBadges();
     for (const type of ["MozSwipeGestureStart", "MozSwipeGestureUpdate"]) {
       listen(gNavToolbox, type, onSwipe, true);
     }

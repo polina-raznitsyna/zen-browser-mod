@@ -41,6 +41,75 @@
   }
 }
 
+/* Счётчик непрочитанного на плитках. Число в атрибут zbm-unread кладёт
+   zbm-behavior.uc.js, и только пока включена настройка, поэтому своей
+   проверки здесь нет. Бейдж рисуется поверх содержимого вкладки и считает
+   своё место от её середины: значок сайта в плитке стоит по центру.
+
+   Какие вкладки показывают бейдж: важные, закреплённые плитки и закреплённые
+   значки свёрнутой панели. У строки с названием число видно в самом
+   названии. */
+:is(.tabbrowser-tab[zen-essential="true"], :root:not([zen-sidebar-expanded="true"]) .tabbrowser-tab[pinned]) {
+  --zbm-unread-show: block;
+  --zbm-unread-cutout: radial-gradient(circle at 100% 1px, transparent 8.5px, #000 9px);
+}
+
+@media -moz-pref("mod.zbm.pins.grid") {
+  :root[zen-sidebar-expanded="true"] zen-workspace .zen-workspace-pinned-tabs-section:not([hidden]) > .tabbrowser-tab {
+    --zbm-unread-show: block;
+    --zbm-unread-cutout: radial-gradient(circle at 100% 1px, transparent 8.5px, #000 9px);
+  }
+}
+
+.tabbrowser-tab > .tab-stack > .tab-content[zbm-unread] {
+  /* Бейдж на значке сайта: его левый нижний край заходит на правый верхний
+     угол значка. Высота и наименьшая ширина равны, одна цифра стоит в круге
+     по центру, длинное число растягивает бейдж вправо. */
+  &::after {
+    content: attr(zbm-unread);
+    display: var(--zbm-unread-show, none);
+    position: absolute;
+    z-index: 2;
+    inset-block-start: calc(50% - var(--icon-size, 16px) / 2 - 6px);
+    inset-inline-start: calc(50% + var(--icon-size, 16px) / 2 - 7px);
+    box-sizing: border-box;
+    min-width: 14px;
+    height: 14px;
+    padding: 0 4px;
+    border-radius: 7px;
+    background: #e5484d;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 14px;
+    letter-spacing: 0;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  /* Вырез в значке вокруг бейджа: зазор в полтора пикселя, сквозь который
+     виден фон плитки. Обводка цветом плитки тут не годится: фон полупрозрачный. */
+  & :is(.tab-icon-image, .tab-throbber, .tab-icon-pending) {
+    mask-image: var(--zbm-unread-cutout, none) !important;
+  }
+}
+
+/* Второй вид: бейдж в правом верхнем углу плитки, значок не задет. В свёрнутой
+   панели остаётся первый вид: плитка там размером почти со значок. */
+@media -moz-pref("mod.zbm.tiles.unread-badge-place", "corner") {
+  :root[zen-sidebar-expanded="true"] .tabbrowser-tab > .tab-stack > .tab-content[zbm-unread] {
+    &::after {
+      inset-block-start: calc(var(--tab-margin-block) + 3px);
+      inset-inline: auto calc(var(--tab-margin-block) + 3px);
+    }
+
+    & :is(.tab-icon-image, .tab-throbber, .tab-icon-pending) {
+      mask-image: none !important;
+    }
+  }
+}
+
 /* Без плашки со значком выбранной вкладки и стрелкой, которой Zen
    предлагает прокрутить список к ней. */
 @media -moz-pref("mod.zbm.sidebar.no-scroll-to-tab") {

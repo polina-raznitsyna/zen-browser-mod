@@ -22,6 +22,29 @@
     "defaultValue": true
   },
   {
+    "property": "mod.zbm.tiles.unread-badge",
+    "label": "Счётчик непрочитанного на важных и закреплённых плитках, число берётся из заголовка вкладки",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "property": "mod.zbm.tiles.unread-badge-place",
+    "label": "Где стоит счётчик",
+    "type": "dropdown",
+    "placeholder": false,
+    "defaultValue": "icon",
+    "options": [
+      {
+        "label": "На значке сайта",
+        "value": "icon"
+      },
+      {
+        "label": "В углу плитки",
+        "value": "corner"
+      }
+    ]
+  },
+  {
     "type": "separator",
     "label": "Список вкладок"
   },
