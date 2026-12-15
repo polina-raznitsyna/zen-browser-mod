@@ -6,7 +6,7 @@
  * разделённых вкладок и счётчик непрочитанного на плитках. Каждая включается своей настройкой и проверяет её в момент
  * срабатывания.
  *
- * Сверено с исходниками Zen 1.25b: ZenFolders.mjs, ZenFolder.mjs,
+ * Сверено с исходниками Zen 1.26b: ZenFolders.mjs, ZenFolder.mjs,
  * ZenSpace.mjs, ZenSpacesSwipe.mjs, ZenSpaceManager.mjs, ZenSpaceIcons.mjs.
  */
 (() => {
@@ -527,7 +527,7 @@
     [PREF_SWIPE, ":host([overflowing]) scrollbox { overflow-x: hidden !important; }"],
   ];
 
-  function installScrollboxStyles() {
+  function installScrollboxes() {
     const sheet = new CSSStyleSheet();
     const rewrite = () => {
       sheet.replaceSync(
@@ -547,6 +547,8 @@
       for (const shadow of rootsOf()) {
         if (!shadow.adoptedStyleSheets.includes(sheet)) {
           shadow.adoptedStyleSheets = [...shadow.adoptedStyleSheets, sheet];
+          // С Zen 1.26b свайп на пустом месте под вкладками обрабатывается внутри списка.
+          listenForSwipes(shadow);
         }
       }
     };
@@ -554,7 +556,7 @@
       try {
         step();
       } catch (error) {
-        console.error("[zen-browser-mod] list scrollbox styles failed:", error);
+        console.error("[zen-browser-mod] list scrollbox setup failed:", error);
       }
     };
 
@@ -780,7 +782,18 @@
    * перелистывание: у жеста «создать пространство» Zen ставит свой, высокий
    * порог, и его трогать нельзя, иначе пространства будут создаваться случайно.
    */
+  const swipeListeners = new AbortController();
+  function listenForSwipes(target) {
+    for (const type of ["MozSwipeGestureStart", "MozSwipeGestureUpdate"]) {
+      target.addEventListener(type, onSwipe, { capture: true, signal: swipeListeners.signal });
+    }
+  }
+
   function onSwipe(event) {
+    // Вкладки проходят через слот списка. Их жест уже обработан на внешней панели.
+    if (event.currentTarget !== gNavToolbox && event.target.getRootNode() !== event.currentTarget) {
+      return;
+    }
     if (!getPref(PREF_SWIPE) || !("swipeSuccessThreshold" in event)) {
       return;
     }
@@ -801,13 +814,12 @@
     listen(gNavToolbox, "mouseover", onTabButtonHover, true);
     cleanups.push(restoreTabButtonTooltips);
     installAutoscrollGuard();
-    installScrollboxStyles();
+    cleanups.push(() => swipeListeners.abort());
+    listenForSwipes(gNavToolbox);
+    installScrollboxes();
     installSpaceIconsCheck();
     listen(window, "TabMultiSelect", onMultiSelect);
     installUnreadBadges();
-    for (const type of ["MozSwipeGestureStart", "MozSwipeGestureUpdate"]) {
-      listen(gNavToolbox, type, onSwipe, true);
-    }
   }
 
   function uninstall() {

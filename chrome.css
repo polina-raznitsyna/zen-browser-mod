@@ -1,6 +1,6 @@
 /*
  * Каждый блок включается своей настройкой из preferences.json и ничего не
- * делает, пока она выключена. Селекторы сверены с исходниками Zen 1.24.3b.
+ * делает, пока она выключена. Селекторы сверены с исходниками Zen 1.26b.
  *
  * Sine подключает этот файл как пользовательскую таблицу стилей. Обычное
  * правило из неё проигрывает любому правилу самого Zen, каким бы точным ни
@@ -425,8 +425,14 @@ zen-workspace[collapsedpinnedtabs] .zen-workspace-pinned-tabs-section[zbm-split]
    выгрузки. Что делает сам крестик, решает настройка Zen «Поведение
    сочетания клавиш закрытия вкладки». */
 @media -moz-pref("mod.zbm.unload.hide") {
-  zen-folder > .tab-group-label-container > .tab-reset-button:not([live-folder-action]) {
+  zen-folder > .tab-group-label-container > .tab-reset-button:not([live-folder-action]),
+  tab-group[split-view-group] > .tab-group-label-container > .tab-reset-button {
     display: none !important;
+  }
+
+  /* С Zen 1.26b при наведении группа резервирует место под общую кнопку выгрузки. */
+  :root[zen-sidebar-expanded="true"] tab-group[split-view-group][has-active]:hover > .tab-group-container {
+    padding-inline-end: var(--zen-space-2) !important;
   }
 
   .tabbrowser-tab > .tab-stack > .tab-content > .tab-reset-button {
