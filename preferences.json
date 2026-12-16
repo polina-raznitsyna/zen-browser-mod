@@ -55,6 +55,12 @@
     "defaultValue": true
   },
   {
+    "property": "mod.zbm.tabs.split-hover",
+    "label": "При наведении сохранять фон активной пары и показывать крестик только у вкладки под курсором",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
     "property": "mod.zbm.sidebar.hide-scrollbar",
     "label": "Скрыть полосу прокрутки",
     "type": "checkbox",

@@ -367,6 +367,28 @@ zen-workspace[collapsedpinnedtabs] .zen-workspace-pinned-tabs-section[zbm-split]
   }
 }
 
+/* У обычной активной вкладки наведение не меняет фон. В Zen 1.26b у пары
+   фон наведения перекрывает заливку активной группы. */
+@media -moz-pref("mod.zbm.tabs.split-hover") {
+  tab-group[split-view-group][hasactivetab]:hover > .tab-group-container {
+    background-color: var(--tab-background-color-selected) !important;
+  }
+
+  /* У закреплённой пары кнопка выгрузки действует на всю группу. Показываем
+     штатный крестик самой вкладки, кроме случая, когда он закроет всё выделение. */
+  :root[zen-sidebar-expanded="true"] tab-group[split-view-group] > .tab-group-container > .tabbrowser-tab {
+    & .tab-close-button {
+      display: none !important;
+    }
+
+    &:hover:not([multiselected]) .tab-close-button {
+      display: block !important;
+      visibility: visible !important;
+      margin-inline-end: 0 !important;
+    }
+  }
+}
+
 /* Раскрытая папка выглядит разделом: карточка с той же заливкой, что у
    плиток важных и закреплённых. Свёрнутая папка остаётся обычной строкой.
 
