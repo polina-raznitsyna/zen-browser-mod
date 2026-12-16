@@ -377,14 +377,15 @@ zen-workspace[collapsedpinnedtabs] .zen-workspace-pinned-tabs-section[zbm-split]
   /* У закреплённой пары кнопка выгрузки действует на всю группу. Показываем
      штатный крестик самой вкладки, кроме случая, когда он закроет всё выделение. */
   :root[zen-sidebar-expanded="true"] tab-group[split-view-group] > .tab-group-container > .tabbrowser-tab {
+    /* Как у обычных вкладок, меняем только видимость. Смена display при каждом наведении запускает анимацию из минуса в крестик. */
     & .tab-close-button {
-      display: none !important;
+      display: block !important;
+      visibility: collapse !important;
+      margin-inline-end: 0 !important;
     }
 
     &:hover:not([multiselected]) .tab-close-button {
-      display: block !important;
       visibility: visible !important;
-      margin-inline-end: 0 !important;
     }
   }
 }
