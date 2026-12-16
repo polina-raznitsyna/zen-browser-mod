@@ -374,10 +374,27 @@ zen-workspace[collapsedpinnedtabs] .zen-workspace-pinned-tabs-section[zbm-split]
     background-color: var(--tab-background-color-selected) !important;
   }
 
-  /* У закреплённой пары кнопка выгрузки действует на всю группу. Показываем
-     штатный крестик самой вкладки, кроме случая, когда он закроет всё выделение. */
   :root[zen-sidebar-expanded="true"] tab-group[split-view-group] > .tab-group-container > .tabbrowser-tab {
-    /* Как у обычных вкладок, меняем только видимость. Смена display при каждом наведении запускает анимацию из минуса в крестик. */
+    /* Фон реагирует на всю группу. Растягиваем область наведения вкладки на высоту строки, оставляя её содержимое по центру. */
+    align-self: stretch !important;
+    align-items: center !important;
+    margin-block: calc(-1 * var(--tab-margin-block)) !important;
+    padding-block: var(--tab-margin-block) !important;
+
+    /* По краям группы у Zen по два отступа (margin и padding). Прозрачная рамка занимает их без сдвига содержимого и разделителя. */
+    --zbm-split-edge: calc(2 * var(--zen-space-2));
+
+    &:nth-child(1 of .tabbrowser-tab:not([hidden], [zen-empty-tab])) {
+      margin-inline-start: calc(-1 * var(--zbm-split-edge)) !important;
+      border-inline-start: var(--zbm-split-edge) solid transparent !important;
+    }
+
+    &:nth-last-child(1 of .tabbrowser-tab:not([hidden], [zen-empty-tab])) {
+      margin-inline-end: calc(-1 * var(--zbm-split-edge)) !important;
+      border-inline-end: var(--zbm-split-edge) solid transparent !important;
+    }
+
+    /* Меняем только видимость, чтобы не запускать анимацию из минуса в крестик. При множественном выделении крестик закрыл бы всё выделение. */
     & .tab-close-button {
       display: block !important;
       visibility: collapse !important;
