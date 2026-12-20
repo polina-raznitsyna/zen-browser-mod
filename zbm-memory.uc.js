@@ -96,6 +96,12 @@
     return permitUnload;
   }
 
+  function idleThreshold(memory, pressure) {
+    if (pressure || memory > 2 * GIB) return 15 * MINUTE;
+    if (memory > GIB) return 30 * MINUTE;
+    return 120 * MINUTE;
+  }
+
   async function scan() {
     if (running || !enabled()) return;
     running = true;
@@ -104,7 +110,7 @@
       if (!enabled()) return;
       const owners = collectOwners();
       const candidates = info.children
-        .filter(p => WEB_TYPES.has(p.type) && owners.has(p.pid) && p.memory > (pressure ? 0 : 2 * GIB))
+        .filter(p => WEB_TYPES.has(p.type) && owners.has(p.pid))
         .sort((a, b) => b.memory - a.memory);
 
       for (const { pid, memory } of candidates) {
@@ -114,7 +120,7 @@
         if (tabs.length > 1 && tabs.some(t =>
           t.linkedBrowser?.browsingContext?.currentWindowGlobal?.osPid !== pid
         )) continue;
-        const idleMs = (pressure || memory > 4 * GIB ? 15 : 60) * MINUTE;
+        const idleMs = idleThreshold(memory, pressure);
         if (!tabs.every(tab => canUnload(tab, idleMs))) continue;
 
         const pages = tabs.map(tab => tab.linkedBrowser.browsingContext.currentWindowGlobal);

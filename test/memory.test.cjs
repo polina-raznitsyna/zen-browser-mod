@@ -61,12 +61,24 @@ function setup(memory, level = 1) {
 }
 
 test("normal thresholds are strict on bytes and inclusive on inactivity", async () => {
-  for (const [gib, minutes, expected] of [[2, 61, 0], [4, 59, 0], [2.1, 60, 1], [4.1, 15, 1], [9, 14, 0]]) {
+  for (const [gib, minutes, expected] of [
+    [2.1, 14, 0], [2.1, 15, 1],
+    [2, 29, 0], [2, 30, 1], [1.1, 30, 1],
+    [1, 119, 0], [1, 120, 1], [0.2, 120, 1],
+  ]) {
     const { win, tab, unloaded } = setup([gib]);
     tab(1, minutes);
     await win.scan();
-    assert.equal(unloaded.length, expected);
+    assert.equal(unloaded.length, expected, `${gib} GiB after ${minutes} minutes`);
   }
+});
+
+test("memory pressure shortens the wait for small tabs to 15 minutes", async () => {
+  const { win, tab, unloaded } = setup([0.5, 0.2], 2);
+  tab(1, 14);
+  const idle = tab(2, 15);
+  await win.scan();
+  assert.deepEqual(unloaded, [idle]);
 });
 
 test("a tab without a browser window does not block the next candidate", async () => {
