@@ -67,7 +67,8 @@
 
   function canUnload(tab, idleMs) {
     const browser = tab.linkedBrowser;
-    const win = tab.ownerGlobal;
+    const win = tab.documentGlobal;
+    if (!win?.gBrowser) return false;
     const last = Math.max(tab.lastAccessed, tab.lastSeenActive);
     const now = Date.now();
     return (
@@ -123,7 +124,7 @@
           const permissions = await Promise.all(tabs.map(permitsGroupUnload));
           if (!permissions.every(Boolean) || !enabled() || !tabs.every(ready)) continue;
         }
-        await Promise.all(tabs.map(tab => tab.ownerGlobal.gBrowser.prepareDiscardBrowser(tab)));
+        await Promise.all(tabs.map(tab => tab.documentGlobal.gBrowser.prepareDiscardBrowser(tab)));
 
         // Пока Zen сохранял состояние, пользователь мог вернуться во вкладку,
         // перейти по ссылке или открыть ещё одну страницу в том же процессе.
@@ -135,7 +136,7 @@
         let discarded = false;
         for (const [i, tab] of tabs.entries()) {
           if (!enabled() || !ready(tab, i)) break;
-          if (!tab.ownerGlobal.gBrowser.discardBrowser(tab)) {
+          if (!tab.documentGlobal.gBrowser.discardBrowser(tab)) {
             retryAfter.set(tab, Date.now() + 15 * MINUTE);
             break;
           }

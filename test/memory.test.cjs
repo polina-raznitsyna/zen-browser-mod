@@ -50,7 +50,7 @@ function setup(memory, level = 1) {
   });
   function tab(pid, minutes) {
     const t = {
-      ownerGlobal: win, isConnected: true, hasAttribute: () => false,
+      documentGlobal: win, isConnected: true, hasAttribute: () => false,
       lastAccessed: now - minutes * 60_000, lastSeenActive: 0,
       linkedBrowser: { isConnected: true, isRemoteBrowser: true, browsingContext: context(pid) },
     };
@@ -67,6 +67,14 @@ test("normal thresholds are strict on bytes and inclusive on inactivity", async 
     await win.scan();
     assert.equal(unloaded.length, expected);
   }
+});
+
+test("a tab without a browser window does not block the next candidate", async () => {
+  const { win, tab, unloaded } = setup([8, 5]);
+  tab(1, 90).documentGlobal = null;
+  const next = tab(2, 90);
+  await win.scan();
+  assert.deepEqual(unloaded, [next]);
 });
 
 test("a recent tab protects the group, then the entire idle group is discarded", async () => {

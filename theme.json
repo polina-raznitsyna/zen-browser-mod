@@ -4,8 +4,8 @@
   "description": "Правки боковой панели Zen: важные и закреплённые вкладки, прокрутка, папки, перетаскивание. Каждая правка включается своей настройкой.",
   "homepage": "https://github.com/polina-raznitsyna/zen-browser-mod",
   "author": "polina-raznitsyna",
-  "version": "0.11.4",
-  "updatedAt": "2026-12-16T08:08:48Z",
+  "version": "0.11.5",
+  "updatedAt": "2026-12-20T08:01:29Z",
   "style": {
     "chrome": "chrome.css"
   },
